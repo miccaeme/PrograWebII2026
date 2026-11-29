@@ -49,7 +49,7 @@
                 </div>
 
 
-                <div class="lobby__historial">
+                <div class="lobby__historial" id="historial">
                     <h3 class="lobby__historial-titulo">Últimas partidas</h3>
 
                     {{#sin_partidas}}
@@ -65,35 +65,21 @@
                                 <div class="lobby__partida-item" style="border-left-color: {{color}};">
                                     <div class="lobby__partida-datos">
                                         <strong class="lobby__partida-categoria">{{fecha_formateada}}</strong>
-
                                     </div>
                                     <div class="lobby__partida-score">
                                         <span class="lobby__partida-puntos">Puntos {{puntaje}}</span>
-
                                     </div>
                                 </div>
                             {{/partidas_recientes}}
-
-                            {{#tiene_mas_partidas}}
-                                <div id="partidas-ocultas" class="lobby__partidas-ocultas">
-                                    {{#partidas_restantes}}
-                                        <div class="lobby__partida-item" style="border-left-color: {{color}};">
-                                            <div class="lobby__partida-datos">
-                                                <strong class="lobby__partida-categoria">{{fecha_formateada}}</strong>
-                                            </div>
-                                            <div class="lobby__partida-score">
-                                                <span class="lobby__partida-puntos">Puntos {{puntaje}}</span>
-
-                                            </div>
-                                        </div>
-                                    {{/partidas_restantes}}
-                                </div>
-
-                                <button id="btn-ver-mas" type="button" class="lobby__ver-mas-btn" onclick="alternarPartidas()">
-                                    Ver más partidas ({{partidas_restantes.length}}) ▼
-                                </button>
-                            {{/tiene_mas_partidas}}
                         </div>
+
+                        {{#paginado}}{{#hay_paginas}}
+                            <nav class="paginado" aria-label="Paginado partidas">
+                                {{#hay_anterior}}<a href="{{baseUrl}}/lobby/show?pagina={{pagina_anterior}}#historial">&laquo; Anterior</a>{{/hay_anterior}}
+                                <span>Página {{pagina}} de {{total_paginas}}</span>
+                                {{#hay_siguiente}}<a href="{{baseUrl}}/lobby/show?pagina={{pagina_siguiente}}#historial">Siguiente &raquo;</a>{{/hay_siguiente}}
+                            </nav>
+                        {{/hay_paginas}}{{/paginado}}
                     {{/sin_partidas}}
                 </div>
 
@@ -102,20 +88,5 @@
 
     </div>
 </main>
-
-<script>
-    function alternarPartidas() {
-        const contenedor = document.getElementById('partidas-ocultas');
-        const boton = document.getElementById('btn-ver-mas');
-
-        if (contenedor.style.display === 'flex') {
-            contenedor.style.display = 'none';
-            boton.textContent = 'Ver más partidas ▼';
-        } else {
-            contenedor.style.display = 'flex';
-            boton.textContent = 'Ver menos ▲';
-        }
-    }
-</script>
 
 {{> footer}}

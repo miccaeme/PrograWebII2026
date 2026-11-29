@@ -9,7 +9,7 @@ class LobbyModel
         $this->database = $database;
     }
 
-    public function getUltimasPartidas($idUsuario){
+    public function getUltimasPartidas($idUsuario, $limite, $offset){
         // Volver al inicio también reconcilia una pregunta vencida, aunque JS no haya avisado.
         $activas = $this->database->queryParams(
             "SELECT id FROM partidas WHERE id_usuario = ? AND estado = 'en_curso'", [$idUsuario]
@@ -23,11 +23,21 @@ class LobbyModel
             FROM partidas p
             INNER JOIN categorias c ON p.id_categoria = c.id
             WHERE p.id_usuario=?
-            ORDER BY p.fecha_creacion DESC",
+            ORDER BY p.fecha_creacion DESC
+            LIMIT " . (int)$limite . " OFFSET " . (int)$offset,
             [$idUsuario]
         );
     }
 
-
+    public function contarPartidas($idUsuario){
+        $res = $this->database->queryOneParams(
+            "SELECT COUNT(*) AS total
+            FROM partidas p
+            INNER JOIN categorias c ON p.id_categoria = c.id
+            WHERE p.id_usuario = ?",
+            [$idUsuario]
+        );
+        return (int)($res['total'] ?? 0);
+    }
 
 }

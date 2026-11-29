@@ -2,10 +2,13 @@
 
 namespace app\controller;
 use Redirect;
+use Request;
 
 
 class LobbyController
 {
+    private const POR_PAGINA = 5;
+
     private $model;
     private $rankingModel;
     private $render;
@@ -18,22 +21,18 @@ class LobbyController
 
     public function show(){
 
-
-
         $idUsuario = $_SESSION["usuario_id"]?? null;
-        $partidasRecientes = [];
-        $partidasRestantes = [];
-        $tieneMasPartidas = false;
+        $partidas = [];
+        $paginado = $this->datosPaginado(0);
 
         if($idUsuario){
-            $todasLasPartidas = $this->model->getUltimasPartidas($idUsuario);
+            $paginado = $this->datosPaginado($this->model->contarPartidas($idUsuario));
+            $partidas = $this->model->getUltimasPartidas($idUsuario, self::POR_PAGINA, $paginado["offset"]);
 
-            foreach ($todasLasPartidas as &$p){
+            foreach ($partidas as &$p){
                 $p['fecha_formateada'] = date("d/m/Y H:i", strtotime($p['fecha_creacion']));
             }
-            $partidasRecientes = array_slice($todasLasPartidas, 0, 5);
-            $partidasRestantes = array_slice($todasLasPartidas, 5);
-            $tieneMasPartidas = count ($partidasRestantes)>0;
+            unset($p);
         }
 
         $miRanking = $idUsuario ? $this->rankingModel->obtenerPosicionDe($idUsuario) : null;
@@ -43,13 +42,29 @@ class LobbyController
             "nombre_usuario" => $_SESSION["nombre_usuario"] ?? "Jugador",
             "puntos_ranking" => $miRanking["puntaje_total"] ?? 0,
             "posicion_ranking"=> $miRanking ? "#" . $miRanking["posicion"] : "-",
-            "partidas_recientes"=> $partidasRecientes,
-            "partidas_restantes" => $partidasRestantes,
-            "tiene_mas_partidas" => $tieneMasPartidas,
-            "sin_partidas"=>empty($partidasRecientes)
+            "partidas_recientes"=> $partidas,
+            "sin_partidas"=> empty($partidas),
+            "paginado" => $paginado
         ];
 
+        $this->render->renderiza("lobby", $data);
+    }
 
-         $this->render->renderiza("lobby", $data);
+    private function datosPaginado($total)
+    {
+        $totalPaginas = max(1, (int) ceil($total / self::POR_PAGINA));
+        $pagina = (int) Request::get("pagina", 1);
+        $pagina = min(max(1, $pagina), $totalPaginas);
+
+        return [
+            "pagina"           => $pagina,
+            "offset"           => ($pagina - 1) * self::POR_PAGINA,
+            "total_paginas"    => $totalPaginas,
+            "hay_paginas"      => $totalPaginas > 1,
+            "hay_anterior"     => $pagina > 1,
+            "hay_siguiente"    => $pagina < $totalPaginas,
+            "pagina_anterior"  => $pagina - 1,
+            "pagina_siguiente" => $pagina + 1
+        ];
     }
 }

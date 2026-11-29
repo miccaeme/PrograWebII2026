@@ -83,12 +83,6 @@ class PerfilController
         $usuario = $this->model->buscarPorId($_SESSION["usuario_id"]);
         $tokenPerfil = $usuario["token_perfil"] ?? "";
         $urlCompartida = $this->urlPerfilCompartido($tokenPerfil);
-        $codigoQr = Builder::create()
-            ->writer(new SvgWriter())
-            ->data($urlCompartida)
-            ->size(240)
-            ->margin(10)
-            ->build();
 
         $this->render->renderiza("perfil", array_merge([
             "usuario" => $usuario,

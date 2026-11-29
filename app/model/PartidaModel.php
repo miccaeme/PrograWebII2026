@@ -105,14 +105,7 @@ class PartidaModel
         return (int)$this->database->lastInsertId();
     }
 
-    // Actualiza el puntaje de la partida activa
-    public function actualizarPuntajePartida($idPartida, $puntaje)
-    {
-        return $this->database->executeParams(
-            "UPDATE partidas SET puntaje = ? WHERE id = ?",
-            [(int)$puntaje, (int)$idPartida]
-        );
-    }
+
 
     // Cierra la partida activa marcándola como finalizada
     public function finalizarPartida($idPartida, $idCategoriaUltima, $puntaje, $idUsuario, $motivo = 'respuesta_incorrecta')
@@ -292,25 +285,7 @@ class PartidaModel
         WHERE id = ?", [$suma, $idUsuario]);
     }
 
-    public function registrarRespuesta($idUsuario, $idPregunta, $acerto)
-    {
-       
 
-        $this->database->beginTransaction();
-
-        try{
-
-            $this->sumarContadores($idUsuario, $idPregunta, $acerto);
-
-            $this->database->commit();
-            return true;
-        } catch (Exception $error) {
-            $this->database->rollback();
-            Log::error("Error al registrar respuesta: " . $error->getMessage());
-
-            return false;
-        }
-    }
 
     public function obtenerDificultadParaUsuario($idUsuario)
     {
